@@ -1,4 +1,4 @@
-import { RequiredFieldValidation, CompareFieldsValidation, EmailValidation, ValidationComposite } from '../../../presentation/helpers/validators'
+import { RequiredFieldValidation, StringFieldValidation, CompareFieldsValidation, EmailValidation, ValidationComposite } from '../../../presentation/helpers/validators'
 import { EmailValidator } from '../../../presentation/protocols/email-validator'
 import { Validation } from '../../../presentation/protocols/validation'
 import { makeSignUpValidation } from './signup-validation-factory'
@@ -20,6 +20,10 @@ describe('SignUpValidation Factory', () => {
         const validations: Validation[] = []
         for (const field of ['name', 'email', 'password', 'passwordConfirmation']) {
             validations.push(new RequiredFieldValidation(field))
+        }
+
+        for (const field of ['name', 'email', 'password']) {
+            validations.push(new StringFieldValidation(field))
         }
 
         validations.push(new CompareFieldsValidation('password', 'passwordConfirmation'))
