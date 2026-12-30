@@ -1,4 +1,4 @@
-import express, { Express, json } from 'express'
+import express, { Express, json, Router } from 'express'
 import { tmpdir } from 'os'
 import request from 'supertest'
 import setupRoutes from './routes'
@@ -11,11 +11,27 @@ const makeApp = (): Express => {
 }
 
 describe('Routes Config', () => {
+    // The first setup compiles every route file, which can take longer than the
+    // default 5 s when the Jest cache is empty (new clone, CI).
+    beforeAll(() => {
+        makeApp()
+    }, 60000)
+
     afterEach(() => {
         jest.restoreAllMocks()
     })
 
-    test('Should have the routes ready as soon as setup returns', async () => {
+    test('Should have the routes ready as soon as setup returns', () => {
+        const app = express()
+        const useSpy = jest.spyOn(app, 'use')
+        setupRoutes(app)
+        // No await before this check: a request would give async loading time to finish.
+        const router = useSpy.mock.calls[0][1] as unknown as Router
+        const paths = router.stack.map(layer => layer.route?.path)
+        expect(paths).toEqual(expect.arrayContaining(['/signup', '/login']))
+    })
+
+    test('Should serve the routes under /api', async () => {
         await request(makeApp()).post('/api/signup').send({}).expect(400)
         await request(makeApp()).post('/api/login').send({}).expect(400)
     })
