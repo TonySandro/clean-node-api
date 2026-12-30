@@ -1,4 +1,4 @@
-import { InvalidParamError, MissingParamError } from "../../errors"
+import { MissingParamError } from "../../errors"
 import { anauthorized, badRequest, ok, serverError } from "../../helpers/http/http-helper"
 import { Validation, HttpRequest, Authentication, AuthenticationModel } from "./login-controller-protocols"
 import { LoginController } from "./login-controller"

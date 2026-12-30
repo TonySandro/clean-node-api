@@ -34,6 +34,6 @@ describe('Jwt adapter', () => {
         })
 
         const promise = sut.encrypt('any_id')
-        expect(promise).rejects.toThrow()
+        await expect(promise).rejects.toThrow()
     })
 })

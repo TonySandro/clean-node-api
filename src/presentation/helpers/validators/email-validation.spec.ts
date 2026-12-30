@@ -48,6 +48,6 @@ describe('Email Validation', () => {
             throw new Error()
         })
 
-        expect(sut.validate).toThrow()
+        expect(() => sut.validate({ email: 'any_email@email.com' })).toThrow()
     })
 })

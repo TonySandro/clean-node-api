@@ -1,0 +1,4 @@
+# git-commit-msg-linter installs itself in .git/hooks, which husky bypasses by
+# setting core.hooksPath, so its linter is called from here. It finds the
+# message file by itself.
+node node_modules/commit-msg-linter/commit-msg-linter.js
