@@ -1,3 +1,6 @@
+# Merges pass .git/MERGE_MSG, but the linter always reads .git/COMMIT_EDITMSG
+case "$1" in *MERGE_MSG) exit 0 ;; esac
+
 # git-commit-msg-linter installs itself in .git/hooks, which husky bypasses by
 # setting core.hooksPath, so its linter is called from here. It finds the
 # message file by itself.
