@@ -1,4 +1,4 @@
-import { CompareFieldsValidation } from "./Compare-fields-validation"
+import { CompareFieldsValidation } from "./compare-fields-validation"
 import { InvalidParamError } from "../../errors"
 
 const makeSut = (): CompareFieldsValidation => {

@@ -1,16 +1,15 @@
 {
   "compilerOptions": {
     "outDir": "./dist",
+    "rootDir": "./src",
     "module": "CommonJS",
-    "target": "ES2019",
+    "moduleResolution": "bundler",
+    "target": "ES2023",
+    "types": ["node", "jest"],
+    "strict": false,
     "esModuleInterop": true,
     "sourceMap": true,
-    "allowJs": true,
-    "rootDir": "src",
-    "baseUrl": "./src",
-    "paths": {
-      "@presentation/*": ["presentation/*"]
-    }
+    "allowJs": true
   },
   "include": ["src"],
   "exclude": ["**/*.spec.ts", "**/*.test.ts"]
