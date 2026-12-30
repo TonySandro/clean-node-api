@@ -12,7 +12,7 @@ export const makeSignUpController = (): SignUpController => {
     const bcryptAdapter = new BcryptAdapter(salt)
     const jwtAdapter = new JwtAdapter(env.jwtSecret)
     const accountMongoRepository = new AccountMongoRepository()
-    const dbAddAccount = new DbAddAccount(bcryptAdapter, accountMongoRepository)
+    const dbAddAccount = new DbAddAccount(bcryptAdapter, accountMongoRepository, accountMongoRepository)
     const dbAuthentication = new DbAuthentication(accountMongoRepository, bcryptAdapter, jwtAdapter, accountMongoRepository)
     return new SignUpController(dbAddAccount, dbAuthentication, makeSignUpValidation())
 }

@@ -1,5 +1,5 @@
 import { DbAddAccount } from './db-add-account'
-import { Hasher, AddAccountModel, AccountModel, AddAccountRepository } from './db-add-account-protocols'
+import { Hasher, AddAccountModel, AccountModel, AddAccountRepository, loadAccountByEmailRepository } from './db-add-account-protocols'
 
 const makeHasher = (): Hasher => {
     class HasherStub implements Hasher {
@@ -32,24 +32,66 @@ const makeFakeAccountData = (): AddAccountModel => ({
     password: 'valid_password'
 })
 
+const makeLoadAccountByEmailRepository = (): loadAccountByEmailRepository => {
+    class LoadAccountByEmailRepositoryStub implements loadAccountByEmailRepository {
+        async loadByEmail(email: string): Promise<AccountModel> {
+            return new Promise(resolve => resolve(null))
+        }
+    }
+    return new LoadAccountByEmailRepositoryStub()
+}
+
 interface SutTypes {
     sut: DbAddAccount
     hasherStub: Hasher
     addAccountRepositoryStub: AddAccountRepository
+    loadAccountByEmailRepositoryStub: loadAccountByEmailRepository
 }
 
 const makeSut = (): SutTypes => {
     const hasherStub = makeHasher()
     const addAccountRepositoryStub = makeAddAccountRepository()
-    const sut = new DbAddAccount(hasherStub, addAccountRepositoryStub)
+    const loadAccountByEmailRepositoryStub = makeLoadAccountByEmailRepository()
+    const sut = new DbAddAccount(hasherStub, addAccountRepositoryStub, loadAccountByEmailRepositoryStub)
     return {
         sut,
         hasherStub,
-        addAccountRepositoryStub
+        addAccountRepositoryStub,
+        loadAccountByEmailRepositoryStub
     }
 }
 
 describe('DbAddAccount Usecase', () => {
+    test('Should call LoadAccountByEmailRepository with correct email', async () => {
+        const { sut, loadAccountByEmailRepositoryStub } = makeSut()
+        const loadSpy = jest.spyOn(loadAccountByEmailRepositoryStub, 'loadByEmail')
+        await sut.add(makeFakeAccountData())
+        expect(loadSpy).toHaveBeenCalledWith('valid_email')
+    })
+
+    test('Should throw if LoadAccountByEmailRepository throws', async () => {
+        const { sut, loadAccountByEmailRepositoryStub } = makeSut()
+        jest.spyOn(loadAccountByEmailRepositoryStub, 'loadByEmail').mockReturnValueOnce(new Promise((resolve, reject) => reject(new Error())))
+        const promise = sut.add(makeFakeAccountData())
+        await expect(promise).rejects.toThrow()
+    })
+
+    test('Should return null and not add if LoadAccountByEmailRepository returns an account', async () => {
+        const { sut, addAccountRepositoryStub, loadAccountByEmailRepositoryStub } = makeSut()
+        jest.spyOn(loadAccountByEmailRepositoryStub, 'loadByEmail').mockReturnValueOnce(new Promise(resolve => resolve(makeFakeAccount())))
+        const addSpy = jest.spyOn(addAccountRepositoryStub, 'add')
+        const account = await sut.add(makeFakeAccountData())
+        expect(account).toBeNull()
+        expect(addSpy).not.toHaveBeenCalled()
+    })
+
+    test('Should return null if AddAccountRepository returns null', async () => {
+        const { sut, addAccountRepositoryStub } = makeSut()
+        jest.spyOn(addAccountRepositoryStub, 'add').mockReturnValueOnce(new Promise(resolve => resolve(null)))
+        const account = await sut.add(makeFakeAccountData())
+        expect(account).toBeNull()
+    })
+
     test('Should call Hasher with correct password', async () => {
         const { sut, hasherStub } = makeSut()
         const hashSpy = jest.spyOn(hasherStub, 'hash')
