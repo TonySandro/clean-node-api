@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Hooks run in sh, which does not accept CRLF
+.husky/* text eol=lf

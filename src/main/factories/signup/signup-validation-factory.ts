@@ -1,4 +1,4 @@
-import { RequiredFieldValidation, ValidationComposite, CompareFieldsValidation, EmailValidation } from "../../../presentation/helpers/validators";
+import { RequiredFieldValidation, StringFieldValidation, ValidationComposite, CompareFieldsValidation, EmailValidation } from "../../../presentation/helpers/validators";
 import { EmailValidatorAdapter } from "../../adapters/validators/email-validator-adapter";
 import { Validation } from "../../../presentation/protocols/validation";
 
@@ -7,6 +7,10 @@ export const makeSignUpValidation = (): ValidationComposite => {
 
     for (const field of ['name', 'email', 'password', 'passwordConfirmation']) {
         validations.push(new RequiredFieldValidation(field))
+    }
+
+    for (const field of ['name', 'email', 'password']) {
+        validations.push(new StringFieldValidation(field))
     }
 
     validations.push(new CompareFieldsValidation('password', 'passwordConfirmation'))

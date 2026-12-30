@@ -1,0 +1,8 @@
+# Allow only what the Dockerfile copies.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!src
+**/*.spec.ts
+**/*.test.ts

@@ -1,26 +1,40 @@
-version: "3"
-
+# Development environment: runs ./src with reload on save and the inspector on 127.0.0.1:9222.
 services:
   mongo:
     container_name: mongo-container
-    image: mongo:5
+    # Data files from mongo 5 do not open in mongo 8: upgrade 5 -> 6 -> 7 -> 8,
+    # raising featureCompatibilityVersion at each step, or use mongodump/mongorestore.
+    image: mongo:8
     restart: always
     volumes:
       - ./data:/data/db
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
 
   api:
     container_name: api-container
-    build: .
-    image: clean-node-api
+    build:
+      context: .
+      target: dev
+    image: clean-node-api:dev
+    init: true
     restart: always
-    command: yarn debugs
+    environment:
+      MONGO_URL: mongodb://mongo:27017/clean-node-api
+      PORT: 5050
+      # Taken from the shell or from .env; when empty, src/main/config/env.ts uses its default.
+      JWT_SECRET: ${JWT_SECRET:-}
     volumes:
-      - ./dist:/usr/src/clean-node-api/dist
-      - ./package.json:/usr/src/clean-node-api/package.json
+      - ./src:/usr/src/clean-node-api/src:ro
     ports:
       - "5050:5050"
-      - "9222:9222"
-    links:
-      - mongo
+      - "127.0.0.1:9222:9222"
+    depends_on:
+      mongo:
+        condition: service_healthy
