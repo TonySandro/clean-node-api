@@ -8,4 +8,7 @@ MongoHelper.connect(env.mongoUrl).then(async () => {
         if (error) throw error
         console.log(`Server running at port ${env.port}`)
     })
-}).catch(console.error)
+}).catch((error) => {
+    console.error(error)
+    process.exit(1)
+})
