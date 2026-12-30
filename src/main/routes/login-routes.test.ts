@@ -32,6 +32,10 @@ describe("Login Routes", () => {
                 })
                 .expect(200);
         });
+
+        test("Should return 400 on signup without a body", async () => {
+            await request(app).post("/api/signup").expect(400);
+        });
     })
 
     describe("POST /login", () => {
@@ -60,6 +64,10 @@ describe("Login Routes", () => {
                     password: "123",
                 })
                 .expect(401);
+        });
+
+        test("Should return 400 on login without a body", async () => {
+            await request(app).post("/api/login").expect(400);
         });
     })
 });

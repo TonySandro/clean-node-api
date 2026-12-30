@@ -4,7 +4,8 @@ import { Request, Response } from 'express'
 export const adaptRoute = (controller: Controller) => {
     return async (req: Request, res: Response) => {
         const httpRequest: HttpRequest = {
-            body: req.body
+            // Express 5 leaves req.body undefined when there is no parsed body
+            body: req.body ?? {}
         }
         const httpResponse = await controller.handle(httpRequest)
         if (httpResponse.statusCode === 200) {
